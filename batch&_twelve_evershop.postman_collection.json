@@ -1,0 +1,264 @@
+{
+	"info": {
+		"_postman_id": "091fc807-25fa-4aad-98b2-6ec755c9194c",
+		"name": "batch&_twelve_evershop",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "46837907",
+		"_collection_link": "https://interstellar-station-2058796.postman.co/workspace/Mr.-Bipro-Saha's-Workspace~36f1f1a3-a8f0-4966-8cd8-73506893b89e/collection/46837907-091fc807-25fa-4aad-98b2-6ec755c9194c?action=share&source=collection_link&creator=46837907"
+	},
+	"item": [
+		{
+			"name": "Search_Product",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"const searchItem = [\"Nike react\", \"Nike court\", \"Nike zoom\",\"Nike air\"]",
+							"function randomNumber(min,max){",
+							"    return Math.floor(Math.random()*(max-min))+min;",
+							"}",
+							"const index = randomNumber(0,3);",
+							"console.log(`index number: ${index}`);",
+							"pm.collectionVariables.set(\"search_text\", searchItem[index]);"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"const responseBody = pm.response.json();",
+							"const actualCount = responseBody.eContext.graphqlResponse.e248uix4m5ibqamd.total;",
+							"const searchItem = pm.collectionVariables.get(\"search_test\");",
+							"",
+							"pm.test(\"validate status code is 200\",()=>{",
+							"    pm.expect(200).to.eql(pm.response.code)",
+							"})",
+							"",
+							"pm.test(\"validate success is true\",()=>{",
+							"    pm.expect(true).to.eql(responseBody.success)",
+							"})",
+							"",
+							"let expectedCount;",
+							"if(searchItem == 'Nike react'){",
+							"    expectedCount = 2;",
+							"}else if(searchItem == 'Nike court'){",
+							"    expectedCount = 2;",
+							"}else if(searchItem == 'Nike zoom'){",
+							"    expectedCount=3;",
+							"}else{",
+							"    expectedCount=2;",
+							"}",
+							"",
+							"pm.test(\"validate total search count\", ()=>{",
+							"    pm.expect(expectedCount).to.eql(actualCount);",
+							"})",
+							" //zoom=3, court=2, air=3, react=2 "
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://demo.evershop.io/search?keyword={{search_text}}&ajax=true",
+					"protocol": "https",
+					"host": [
+						"demo",
+						"evershop",
+						"io"
+					],
+					"path": [
+						"search"
+					],
+					"query": [
+						{
+							"key": "keyword",
+							"value": "{{search_text}}"
+						},
+						{
+							"key": "ajax",
+							"value": "true"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Pre_view_cart",
+			"request": {
+				"method": "GET",
+				"header": []
+			},
+			"response": []
+		},
+		{
+			"name": "Add To Cart",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"function randomNumber(min, max){",
+							"    return Math.floor(Math.random() * (max - mim)) + min;",
+							"}",
+							"const prodQty = randomNumber(1,3);",
+							"pm.collectionVariables.set(\"prod_qty\",prodQty);"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"const responseBody = pm.response.json();",
+							"pm.test(\"Validate status code is 200\",()=>{",
+							"    pm.expect(200).to.eql(pm.response.code)",
+							"})"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n\"qty\": \"{{prod_qty}}\",\n\"sku\": \"{{prod_sku}}\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://demo.evershop.io/api/cart/mine/items",
+					"protocol": "https",
+					"host": [
+						"demo",
+						"evershop",
+						"io"
+					],
+					"path": [
+						"api",
+						"cart",
+						"mine",
+						"items"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Post_View Cart",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "https://demo.evershop.io/cart?ajax=true",
+					"protocol": "https",
+					"host": [
+						"demo",
+						"evershop",
+						"io"
+					],
+					"path": [
+						"cart"
+					],
+					"query": [
+						{
+							"key": "ajax",
+							"value": "true"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Delete Cart Product",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "https://demo.evershop.io/api/cart/29018811-e98c-4db8-b4fd-ca032269ed80/items/057a03de-8ce8-4740-a2d0-7304a1460984",
+					"protocol": "https",
+					"host": [
+						"demo",
+						"evershop",
+						"io"
+					],
+					"path": [
+						"api",
+						"cart",
+						"29018811-e98c-4db8-b4fd-ca032269ed80",
+						"items",
+						"057a03de-8ce8-4740-a2d0-7304a1460984"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "search_text",
+			"value": ""
+		},
+		{
+			"key": "prod_sku",
+			"value": ""
+		}
+	]
+}
